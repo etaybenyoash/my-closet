@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>הארון שלי</title>
-<meta name="claude:search" content="A Hebrew outfit picker and digital wardrobe app. You photograph clothes, the page cuts out the background and detects the colour, then suggests outfits by occasion and weather, with a matching illustrated hairstyle and steps. Pink, playful, phone-first; also known as a closet app or stylist app.">
+<meta name="claude:search" content="A Hebrew outfit picker and digital wardrobe app. You photograph clothes, the page cuts out the background and detects the colour, then suggests outfits from today's picks or the whole closet by occasion and weather, with a matching illustrated hairstyle and steps. Pink, playful, phone-first; also known as a closet app or stylist app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffb3cf">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -112,7 +112,7 @@ ol{margin:0;padding-inline-start:24px}li{padding:4px 0}
 <section id="v-today">
  <div id="look">
   <div class="stage"><div class="wrap">
-   <div class="scroll" id="occ"></div><div class="scroll" id="wea"></div>
+   <div class="scroll" id="src"></div><div class="scroll" id="occ"></div><div class="scroll" id="wea"></div>
    <div id="board"></div>
    <div class="acts">
     <button id="back" aria-label="הלוק הקודם"><svg class="i"><use href="#i-back"/></svg></button>
@@ -186,9 +186,9 @@ function draw(kind,c){
  shirt:LS,hoodie:LS,knit:LS,jacket:LS,coat:'M62 18L84 8Q100 24 116 8L138 18L172 140L146 148L140 90L150 194H50L60 90L54 148L28 140Z',
  jeans:'M62 8H138L152 192H110L100 74L90 192H48Z',pants:'M62 8H138L160 192H108L100 74L92 192H40Z',legs:'M68 8H132L134 192H108L100 74L92 192H66Z',
  shorts:'M58 40H142L160 150H106L100 96L94 150H40Z',skirt:'M66 36H134L172 160Q100 178 28 160Z',dress:'M70 12h12q4 24 18 24t18-24h12q0 30 8 44l-8 26L168 184Q100 200 32 184L70 82l-8-26q8-14 8-44z',
- sneak:'M34 62h40l28 34q56 6 60 30v10H34z',boots:'M58 20h56v92q46 8 50 34v24H58z',fancy:'M30 84q34 34 66 36t74 16v10H84L48 124l-4 40h-8z',sandal:'M30 130q60-20 140-8v16H30z',
+ sneak:'M34 62h40l28 34q56 6 60 30v10H34z',boots:'M58 20h56v92q46 8 50 34v24H58z',fancy:'M30 96q16-10 26 4q20 26 58 20q50-4 58 26v8H32z',sandal:'M30 130q60-20 140-8v16H30z',
  bag:'M40 84h120l10 92H30z',hat:'M44 122q0-66 56-66t56 66q34 2 38 18H44z'}[kind];
- const D={jeans:'<path d="M62 24h76M100 24v50M74 24q0 20-14 22M126 24q0 20 14 22" fill="none" stroke="#fff8" stroke-width="2.5"/>',
+ const D={fancy:'<path d="M116 114l-14-9v18zM118 114l14-9v18z" fill="#fff" stroke="#0003"/>',jeans:'<path d="M62 24h76M100 24v50M74 24q0 20-14 22M126 24q0 20 14 22" fill="none" stroke="#fff8" stroke-width="2.5"/>',
  hoodie:'<path d="M74 24q26 44 52 0M72 130h56l8 30H64z" fill="#0002"/><path d="M92 46v24M108 46v24" stroke="#fff" stroke-width="3"/>',
  jacket:'<path d="M100 28V182" stroke="#0006" stroke-width="3"/><path d="M70 116h18M112 116h18" stroke="#0005" stroke-width="4"/>',
  coat:'<path d="M100 20V194" stroke="#0006" stroke-width="3"/>',shirt:'<path d="M100 30V182" stroke="#0003" stroke-width="2"/>',
@@ -216,7 +216,7 @@ const HAIR=[
  ['bubble','קוקו בועות','l','party out sport',5,0,['קושרים קוקו גבוה.','מוסיפים גומייה קטנה כל כמה סנטימטרים לאורך הקוקו.','מושכים בעדינות כל קטע כדי ליצור בועה.']],
  ['tuck','מוחלק עם שביל בצד','s','party school out sport',2,1,['מרטיבים מעט ועושים שביל עמוק בצד.','מחליקים עם מסרק ומעט ג׳ל.','מכניסים צד אחד מאחורי האוזן.']]
 ].map(([id,name,h,o,min,hat,steps])=>({id,name,h,o,min,hat,steps}));
-const HC=['#2a1a17','#5a3320','#96602f','#e0b25a','#b5451f'], SC=['#fbdcc3','#eebd94','#c68a5c','#8a5636'];
+const HC=['#2a1a17','#5a3320','#96602f','#e0b25a','#b5451f','#a57f55'], SC=['#fbdcc3','#eebd94','#c68a5c','#8a5636'];
 function head(id,acc){
  const H=HC[S.hc],K=SC[S.sk],e=(x,y,a,b=a,f=H)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,
  p=(d,f=H)=>`<path d="${d}" fill="${f}"/>`, line='stroke="#0003" stroke-width="2" fill="none"';
@@ -235,7 +235,7 @@ function head(id,acc){
 
 /* ---------- שמירה במכשיר ---------- */
 const mo=new Date().getMonth();
-let S={occ:'school',wea:mo<2||mo>10?'c':mo>4&&mo<9?'h':'m',hl:'l',hc:1,sk:0};
+let S={occ:'school',wea:mo<2||mo>10?'c':mo>4&&mo<9?'h':'m',hl:'l',hc:5,sk:0,src:'all'};
 try{const o=JSON.parse(localStorage.closet||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch{}
 if(!OCC[S.occ])S.occ='school';if(!WEA[S.wea])S.wea='m';
 const keep=()=>{try{localStorage.closet=JSON.stringify(S)}catch{}};
@@ -248,8 +248,14 @@ const del=(s,id)=>write(s,o=>o.delete(id)).catch(()=>toast('המחיקה לא נ
 
 /* ---------- מנוע השילובים ---------- */
 const slot=i=>KIND[i.kind][1], find=id=>items.find(i=>i.id===id)||SAMPLES.find(i=>i.id===id);
+// "מה שהוצאתי היום": רק הבגדים שסומנו היום; מה שחסר מושלם משאר הארון
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const pile=()=>items.filter(i=>i.out===day()),dayOn=()=>S.src==='day'&&pile().length>0;
 // כל עוד חסר סוג בגד בסיסי, דוגמאות ממלאות את מקומו
-function pool(s){const r=items.filter(i=>slot(i)===s);return r.length||(items.length&&/dress|outer|acc/.test(s))?r:SAMPLES.filter(i=>slot(i)===s)}
+function pool(s){
+ if(dayOn()){const p=pile(),r=p.filter(i=>slot(i)===s),has=k=>p.some(i=>slot(i)===k);
+  if(r.length||/dress|outer|acc/.test(s)||(/top|bottom/.test(s)&&has('dress')&&!has('top')&&!has('bottom')))return r}
+ const r=items.filter(i=>slot(i)===s);return r.length||(items.length&&/dress|outer|acc/.test(s))?r:SAMPLES.filter(i=>slot(i)===s)}
 // ג'ינס כחול הולך עם הכול, לכן נחשב ניטרלי
 const hue=i=>i.kind==='jeans'&&/blue|sky/.test(i.color)?null:COL[i.color][5];
 function pair(a,b){
@@ -303,6 +309,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const chips=(o,on,a)=>Object.entries(o).map(([k,v])=>`<button class="chip" data-${a}="${k}" aria-pressed="${on(k)}">${v}</button>`).join('');
 const POS={top:[4,5,56,45],bottom:[8,45,48,53],dress:[3,5,58,92],outer:[58,5,42,44],acc:[64,48,30,24],shoes:[59,73,38,25]};
 function today(){
+ $('src').hidden=!items.length;$('src').innerHTML=chips({day:`מה שהוצאתי היום (${pile().length})`,all:'מכל הארון'},k=>(k==='day')===dayOn(),'src');
  $('occ').innerHTML=chips(OCC,k=>k===S.occ,'occ');$('wea').innerHTML=chips(WEA,k=>k===S.wea,'wea');
  $('back').disabled=!hist.length;$('back').style.opacity=hist.length?1:.4;
  if(!cur)return;
@@ -312,7 +319,7 @@ function today(){
  const ex=l.some(i=>i.sample);
  $('detail').innerHTML=`<div><h2>למה זה עובד</h2><p>${why(l)}</p><p>${tip(l)}</p></div>
  <button class="hairband" data-hair="${cur.h.id}">${head(cur.h.id,accent(l))}<span>והשיער<b>${cur.h.name}</b>${cur.h.min} דק׳, איך עושים?</span></button>
- <div><h2>מה בלוק</h2>${l.map(i=>`<div class="row"><img src="${i.img}" alt=""><span>${nm(i)}${i.sample?'<small>בגד לדוגמה</small>':''}</span><button data-lock="${i.id}" aria-pressed="${locks.has(i.id)}">${locks.has(i.id)?'נשאר':'להשאיר'}</button><button data-swap="${i.id}">להחליף</button></div>`).join('')}
+ <div><h2>מה בלוק</h2>${l.map(i=>`<div class="row"><img src="${i.img}" alt=""><span>${nm(i)}${i.sample?'<small>בגד לדוגמה</small>':dayOn()&&i.out!==day()?'<small>השלמה מהארון</small>':''}</span><button data-lock="${i.id}" aria-pressed="${locks.has(i.id)}">${locks.has(i.id)?'נשאר':'להשאיר'}</button><button data-swap="${i.id}">להחליף</button></div>`).join('')}
  ${ex?'<p class="mute" style="margin-top:10px">בגדים לדוגמה ייעלמו כשתצלמי בגדים משלך.</p>':''}
  <div class="two"><button id="wore">לבשתי את זה היום</button></div></div>`;
 }
@@ -354,12 +361,12 @@ $('dlg').addEventListener('close',()=>{document.body.append($('toast'));queue=[]
 
 /* ---------- צילום, הסרת רקע וזיהוי צבע ---------- */
 let queue=[],total=0,E=null;
-const addSheet=()=>sheet('בגד חדש',`<p>הניחי את הבגד על רצפה או סדין בצבע חלק, שונה מהבגד, באור טוב. צלמי מלמעלה כך שרואים את כולו.</p>
+const addSheet=()=>sheet('מה הוצאת מהארון?',`<p>צלמי כל בגד לבד, ואציע שילובים ממה שהוצאת. הניחי אותו על רצפה או סדין בצבע חלק, שונה מהבגד, באור טוב. צלמי מלמעלה כך שרואים את כולו.</p>
  <label class="big">${ic('cam')}צילום<input type="file" id="cam" accept="image/*" capture="environment"></label>
  <label class="big alt">בחירה מהתמונות<input type="file" id="gal" accept="image/*" multiple></label>
  <p class="mute">אפשר לבחור כמה תמונות יחד. התמונות נשארות רק במכשיר הזה.</p>`);
 async function nextPhoto(){
- const f=queue.shift();if(!f){$('dlg').close();return show()}
+ const f=queue.shift();if(!f){$('dlg').close();return show('today')}
  const u=URL.createObjectURL(f);
  try{const im=new Image();im.src=u;await im.decode();
   const k=Math.min(1,520/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');
@@ -418,7 +425,7 @@ function editor(){
  <div class="wraprow"><button class="chip" data-pat aria-pressed="${E.pat}">יש עליו דוגמה או הדפס</button></div>
  <div><h3>לאן לובשים?</h3><div class="wraprow" id="eo">${chips(OCC,k=>E.occ.includes(k),'eo')}</div></div>
  <button class="main" id="save">${n?'לארון!':'שמירה'}</button>
- ${n?'':'<div class="two" style="margin:0"><button id="around">בניית לוק סביב הבגד</button><button id="rm">הוצאה מהארון</button></div>'}`);
+ ${n?'':`<div class="two" style="margin:0"><button id="out" aria-pressed="${E.out===day()}">${E.out===day()?'להחזיר לארון':'הוצאתי אותו היום'}</button><button id="around">בניית לוק סביב הבגד</button><button id="rm">הוצאה מהארון</button></div>`}`);
  if(n)paint();
 }
 function paint(){const c=$('shot');c.width=E.w;c.height=E.h;c.getContext('2d').putImageData(E.out,0,0)}
@@ -429,14 +436,14 @@ async function save(){
  const{isNew,kind,color,pat,occ}=E;
  if(isNew){const c=document.createElement('canvas'),[x,y,w,h]=E.box,t=document.createElement('canvas');t.width=E.w;t.height=E.h;t.getContext('2d').putImageData(E.out,0,0);
   c.width=w;c.height=h;c.getContext('2d').drawImage(t,-x,-y);
-  const it={id:'i'+Date.now().toString(36)+(Math.random()*1e4|0),kind,color,pat,occ,img:c.toDataURL('image/webp',.86),at:Date.now()};
-  items.push(it);await put('items',it);navigator.storage?.persist?.().catch(()=>{});toast(nm(it)+' נכנס לארון');refresh(it);nextPhoto();
+  const it={id:'i'+Date.now().toString(36)+(Math.random()*1e4|0),kind,color,pat,occ,img:c.toDataURL('image/webp',.86),at:Date.now(),out:day()};
+  items.push(it);S.src='day';keep();await put('items',it);navigator.storage?.persist?.().catch(()=>{});toast(nm(it)+' נכנס לארון');refresh(it);nextPhoto();
  }else{const it=find(E.id);Object.assign(it,{kind,color,pat,occ});await put('items',it);$('dlg').close();refresh();show()}
 }
 // אחרי שינוי בארון, הלוק הנוכחי מתעדכן ומוותר על דוגמאות שכבר לא צריך
 function refresh(it){locks.clear();hist=[];seen=[];cur=null;step(make(it&&slot(it)!=='acc'?[it]:[]));show()}
 
-const hairSheet=id=>{const h=HAIR.find(x=>x.id===id);sheet(h.name,`<div class="hairband" style="justify-content:center">${head(id,accent(cur?cur.l:[])).replace('<svg','<svg style="width:190px"')}</div><p class="mute">${h.min} דקות בערך</p><ol>${h.steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="main" data-usehair="${id}">זה השיער ללוק שלי</button>`)};
+const hairSheet=id=>{const h=HAIR.find(x=>x.id===id);sheet(h.name,`<div class="hairband" style="justify-content:center">${head(id,accent(cur?cur.l:[])).replace('<svg','<svg style="width:190px"')}</div><p class="mute">${h.min} דקות בערך${/braid|two|space|bubble|waves/.test(id)?'. כדאי לבקש עזרה מאמא, מאבא או מחברה.':''}</p><ol>${h.steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="main" data-usehair="${id}">זה השיער ללוק שלי</button>`)};
 const settings=()=>{const sw=(a,k,n)=>a.map((c,i)=>`<button class="sw" data-${k}="${i}" aria-pressed="${S[k]===i}" aria-label="${n} ${i+1}" style="background:${c}"></button>`).join('');
  sheet('הגדרות',`<div><h3>צבע השיער בציורים</h3><div class="wraprow">${sw(HC,'hc','שיער')}</div></div><div><h3>גוון העור בציורים</h3><div class="wraprow">${sw(SC,'sk','גוון')}</div></div>
  ${self===top?`<div><h3>גיבוי והעברה</h3><p>הבגדים שמורים רק במכשיר הזה. כדי להעביר מהטלפון לטאבלט, שמרי קובץ גיבוי ופתחי אותו במכשיר השני.</p><div class="two"><button id="exp">שמירת גיבוי</button><label class="big alt" style="min-height:44px;font-size:17px;padding:0 16px">פתיחת גיבוי<input type="file" id="imp" accept=".json,application/json"></label></div></div>
@@ -461,6 +468,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v)show(d.v);
  else if(d.occ){S.occ=d.occ;keep();seen=[];fresh()}
+ else if(d.src){if(d.src==='day'&&!pile().length)return toast('עוד לא הוצאת בגדים היום. לחצי על המצלמה וצלמי אותם.');S.src=d.src;keep();locks.clear();seen=[];fresh()}
  else if(d.wea){S.wea=d.wea;keep();seen=[];fresh()}
  else if(d.swap)swap(d.swap);
  else if(d.lock){locks.has(d.lock)?locks.delete(d.lock):locks.add(d.lock);today()}
@@ -484,6 +492,7 @@ document.addEventListener('click',async e=>{
   case'add':addSheet();break;case'set':settings();break;case'close':$('dlg').close();break;
   case'save':b.disabled=true;await save();b.disabled=false;break;
   case'around':{const i=find(E.id);$('dlg').close();cur=null;locks=new Set([i.id]);step(make([i]));show('today');break}
+  case'out':{const i=find(E.id),on=i.out===day();i.out=on?'':day();if(!on)S.src='day';keep();put('items',i);$('dlg').close();refresh();toast(on?'חזר לארון':'נוסף למה שהוצאת היום');break}
   case'rm':{const i=find(E.id);items=items.filter(x=>x!==i);del('items',i.id);$('dlg').close();refresh();toast(nm(i)+' יצא מהארון',()=>{items.push(i);put('items',i);refresh()});break}
   case'undo':{const u=undo;$('toast').hidden=true;u?.();break}
   case'exp':exportAll();break}
