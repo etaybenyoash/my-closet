@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>הארון שלי</title>
-<meta name="claude:search" content="A Hebrew outfit picker and digital wardrobe app. You photograph clothes, the page cuts out the background and detects the colour, then suggests outfits from today's picks or the whole closet by occasion and weather, with a matching illustrated hairstyle and steps. Pink, playful, phone-first; also known as a closet app or stylist app.">
+<meta name="claude:search" content="A Hebrew outfit picker and digital wardrobe app. You photograph clothes, the page cuts out the background and detects the colour, then suggests outfits from today's picks or the whole closet by occasion and weather, with a matching illustrated hairstyle, steps and a YouTube video link. Pink, playful, phone-first; also known as a closet app or stylist app.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffb3cf">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -96,7 +96,7 @@ input[type=range]{width:100%;accent-color:#e0397b;height:34px}
 .sw{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--line);flex:none}
 .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
 .big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;background:var(--btn);color:var(--btnt);font-weight:600;font-size:19px;cursor:pointer;position:relative}
-.big.alt{background:var(--soft);color:var(--ink)}
+.big{text-decoration:none}a.big:focus-visible{outline:3px solid var(--sun);outline-offset:2px}.big.alt{background:var(--soft);color:var(--ink)}
 .big input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
 ol{margin:0;padding-inline-start:24px}li{padding:4px 0}
 #toast{position:fixed;inset:auto 16px calc(104px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:#4d0d2e;color:#fff;border:1px solid #ffb3cf;border-radius:16px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:9}
@@ -144,6 +144,7 @@ ol{margin:0;padding-inline-start:24px}li{padding:4px 0}
 <symbol id="i-hair" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10M8 12c4 0 6-2 7-4 0 2 1 3 2 4M8 12v2a4 4 0 0 0 8 1"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 0 0 0 10"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM10 9l5 3-5 3z"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
 <symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
 </defs></svg>
@@ -216,6 +217,8 @@ const HAIR=[
  ['bubble','קוקו בועות','l','party out sport',5,0,['קושרים קוקו גבוה.','מוסיפים גומייה קטנה כל כמה סנטימטרים לאורך הקוקו.','מושכים בעדינות כל קטע כדי ליצור בועה.']],
  ['tuck','מוחלק עם שביל בצד','s','party school out sport',2,1,['מרטיבים מעט ועושים שביל עמוק בצד.','מחליקים עם מסרק ומעט ג׳ל.','מכניסים צד אחד מאחורי האוזן.']]
 ].map(([id,name,h,o,min,hat,steps])=>({id,name,h,o,min,hat,steps}));
+// סרטון הדגמה ביוטיוב לכל תסרוקת (מזהה הסרטון)
+const VID={pony:'qbrLup2rM5M',low:'I6Mjb9bYenc',bun:'CaFTpsmc5y0',braid:'yhVFe42_kBg',two:'iy1gIqQ5eTQ',half:'mgc0DZyO7pM',waves:'IDlUX0hwbaI',space:'8PcQEhrqb7s',band:'l43fu4S_Lu0',clips:'XqV27LKyM9Y',bubble:'edTpE35sRWw',tuck:'8GpyIJbF6kk'};
 const HC=['#2a1a17','#5a3320','#96602f','#e0b25a','#b5451f','#a57f55'], SC=['#fbdcc3','#eebd94','#c68a5c','#8a5636'];
 function head(id,acc){
  const H=HC[S.hc],K=SC[S.sk],e=(x,y,a,b=a,f=H)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,
@@ -443,7 +446,7 @@ async function save(){
 // אחרי שינוי בארון, הלוק הנוכחי מתעדכן ומוותר על דוגמאות שכבר לא צריך
 function refresh(it){locks.clear();hist=[];seen=[];cur=null;step(make(it&&slot(it)!=='acc'?[it]:[]));show()}
 
-const hairSheet=id=>{const h=HAIR.find(x=>x.id===id);sheet(h.name,`<div class="hairband" style="justify-content:center">${head(id,accent(cur?cur.l:[])).replace('<svg','<svg style="width:190px"')}</div><p class="mute">${h.min} דקות בערך${/braid|two|space|bubble|waves/.test(id)?'. כדאי לבקש עזרה מאמא, מאבא או מחברה.':''}</p><ol>${h.steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="main" data-usehair="${id}">זה השיער ללוק שלי</button>`)};
+const hairSheet=id=>{const h=HAIR.find(x=>x.id===id);sheet(h.name,`<div class="hairband" style="justify-content:center">${head(id,accent(cur?cur.l:[])).replace('<svg','<svg style="width:190px"')}</div><p class="mute">${h.min} דקות בערך${/braid|two|space|bubble|waves/.test(id)?'. כדאי לבקש עזרה מאמא, מאבא או מחברה.':''}</p><ol>${h.steps.map(s=>`<li>${s}</li>`).join('')}</ol>${VID[id]?`<a class="big alt" href="https://www.youtube.com/watch?v=${VID[id]}" target="_blank" rel="noopener">${ic('play')}סרטון הדגמה ביוטיוב</a>`:''}<button class="main" data-usehair="${id}">זה השיער ללוק שלי</button>`)};
 const settings=()=>{const sw=(a,k,n)=>a.map((c,i)=>`<button class="sw" data-${k}="${i}" aria-pressed="${S[k]===i}" aria-label="${n} ${i+1}" style="background:${c}"></button>`).join('');
  sheet('הגדרות',`<div><h3>צבע השיער בציורים</h3><div class="wraprow">${sw(HC,'hc','שיער')}</div></div><div><h3>גוון העור בציורים</h3><div class="wraprow">${sw(SC,'sk','גוון')}</div></div>
  ${self===top?`<div><h3>גיבוי והעברה</h3><p>הבגדים שמורים רק במכשיר הזה. כדי להעביר מהטלפון לטאבלט, שמרי קובץ גיבוי ופתחי אותו במכשיר השני.</p><div class="two"><button id="exp">שמירת גיבוי</button><label class="big alt" style="min-height:44px;font-size:17px;padding:0 16px">פתיחת גיבוי<input type="file" id="imp" accept=".json,application/json"></label></div></div>
