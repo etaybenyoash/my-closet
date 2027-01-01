@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>הארון שלי</title>
+<meta name="claude:search" content="A Hebrew outfit picker and digital wardrobe app. You photograph clothes, the page cuts out the background and detects the colour, then suggests outfits by occasion and weather, with a matching illustrated hairstyle and steps. Pink, playful, phone-first; also known as a closet app or stylist app.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffb3cf">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="הארון שלי">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#260818);--ink:light-dark(#4d0d2e,#ffe9f2);--mute:light-dark(#85536b,#d5a5bb);--board:light-dark(#ffb3cf,#7d2a53);--soft:light-dark(#ffeaf2,#3d1229);--btn:light-dark(#5c1238,#ffd93b);--btnt:light-dark(#fff,#3a0a22);--sun:#ffd93b;--line:light-dark(#f3c9da,#5e2442)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Fredoka,Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;background:var(--soft);font-weight:500;touch-action:manipulation}
+button:focus-visible,label:focus-within,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.main{background:var(--btn);color:var(--btnt);font-weight:600}
+h1,h2,h3,p{margin:0}
+h1{font-size:34px;line-height:1.05;font-weight:700}
+h2{font-size:24px;line-height:1.15;font-weight:600}
+h3{font-size:18px;font-weight:600}
+.mute{color:var(--mute);font-size:15px}
+.wrap{max-width:1040px;margin:0 auto;padding:16px}
+header{background:var(--board)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-bottom:6px}
+header button{background:transparent;padding:10px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px;margin:0 -16px}
+.scroll>*{flex:none}
+.chip{border-radius:99px;background:light-dark(#ffffffa8,#ffffff22);padding:6px 16px}
+main .wrap>.scroll .chip,dialog .chip{background:var(--soft)}.stage .wrap>.scroll .chip{background:light-dark(#ffffffa8,#ffffff22)}
+main .wrap>.scroll .chip[aria-pressed=true],dialog .chip[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.stage{background:var(--board)}
+.stage .wrap{padding-top:4px;padding-bottom:22px}
+#board{position:relative;width:100%;max-width:430px;aspect-ratio:1/1.08;margin:10px auto 0}
+#board .rail{position:absolute;inset:0 -4px auto;height:9px;border-radius:9px;background:light-dark(#5c1238,#ffd93b)}
+#board button{position:absolute;background:none;padding:0;border-radius:18px;animation:in .35s both}
+#board img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 3px #4d0d2e40);display:block}
+@keyframes in{from{opacity:0;transform:translateY(-14px) rotate(-3deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.acts{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.acts button:not(.main){background:light-dark(#fff,#ffffff22);padding:8px 14px}
+.acts .main{padding-inline:26px;font-size:19px;min-height:52px}
+.acts button{min-height:52px;display:flex;align-items:center;gap:8px}
+.on svg{fill:currentColor}
+#detail{display:grid;gap:26px;padding-top:22px}
+.row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row img{width:54px;height:54px;object-fit:contain;flex:none}
+.row span{flex:1}
+.row small{display:block;color:var(--mute);font-size:14px}
+.row button{padding:8px 12px;flex:none}
+.row [aria-pressed=true]{background:var(--sun);color:#4d0d2e}
+.hairband{background:var(--sun);color:#4d0d2e;border-radius:24px;display:flex;gap:14px;align-items:center;padding:12px 16px;width:100%;text-align:start}
+.hairband svg{width:118px;flex:none}
+.hairband b{display:block;font-size:22px;line-height:1.15;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:14px}
+.it{background:var(--soft);border-radius:18px;padding:10px 6px;display:block;text-align:center;font-size:14px;line-height:1.25}
+.it img{width:100%;aspect-ratio:1;object-fit:contain;display:block;margin-bottom:6px}
+.it small{display:block;color:var(--mute);font-size:13px}
+.hairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:14px}
+.hairs button{background:var(--soft);border-radius:22px;padding:10px;font-size:17px;line-height:1.25}
+.hairs svg{width:100%;display:block}
+.hairs .best{background:var(--sun);color:#4d0d2e}
+.hairs small{display:block;font-size:14px;font-weight:400}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:14px}
+.look{background:var(--soft);border-radius:22px;padding:14px}
+.look div.p{display:flex;justify-content:center;height:110px;gap:4px;margin-bottom:10px}
+.look .p img{flex:1;height:100%;object-fit:contain}
+.two{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{background:var(--soft);border-radius:22px;padding:26px 20px;margin-top:14px;text-align:center}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav button{background:none;border-radius:0;padding:8px 2px;font-size:14px;line-height:1.2;display:grid;justify-items:center;gap:2px;color:var(--mute);min-height:62px}
+nav [aria-current]{color:var(--ink);font-weight:600}
+nav #add{background:var(--sun);color:#4d0d2e;border-radius:50%;width:66px;height:66px;margin:-22px auto 6px;place-content:center;box-shadow:0 0 0 6px var(--bg)}
+nav #add svg{width:32px;height:32px}
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:94dvh;border-radius:26px 26px 0 0;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#3a0a22a8}
+@media(min-width:700px){dialog{margin:auto;border-radius:26px}}
+.in{padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top button{padding:9px}
+#shot{width:100%;height:min(300px,38dvh);object-fit:contain;border-radius:18px;background:conic-gradient(var(--soft) 25%,var(--line) 0 50%,var(--soft) 0 75%,var(--line) 0) 0/22px 22px;touch-action:manipulation;cursor:crosshair}
+input[type=range]{width:100%;accent-color:#e0397b;height:34px}
+.wraprow{display:flex;flex-wrap:wrap;gap:8px}
+.wraprow .chip{padding:5px 14px}
+.sw{width:44px;height:44px;border-radius:50%;padding:0;border:2px solid var(--line);flex:none}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--ink)}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:16px;background:var(--btn);color:var(--btnt);font-weight:600;font-size:19px;cursor:pointer;position:relative}
+.big.alt{background:var(--soft);color:var(--ink)}
+.big input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+ol{margin:0;padding-inline-start:24px}li{padding:4px 0}
+#toast{position:fixed;inset:auto 16px calc(104px + env(safe-area-inset-bottom,0px));margin:auto;max-width:420px;background:#4d0d2e;color:#fff;border:1px solid #ffb3cf;border-radius:16px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:9}
+#toast button{background:var(--sun);color:#4d0d2e}
+@media(min-width:820px){#look{display:grid;grid-template-columns:1fr 1fr;min-height:560px}.stage{order:0}#detail{align-content:center;margin:0;padding:24px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="title">מה לובשים היום?</h1>
+<button id="set" aria-label="הגדרות"><svg class="i"><use href="#i-set"/></svg></button></div></header>
+
+<main>
+<section id="v-today">
+ <div id="look">
+  <div class="stage"><div class="wrap">
+   <div class="scroll" id="occ"></div><div class="scroll" id="wea"></div>
+   <div id="board"></div>
+   <div class="acts">
+    <button id="back" aria-label="הלוק הקודם"><svg class="i"><use href="#i-back"/></svg></button>
+    <button id="next" class="main">עוד שילוב</button>
+    <button id="love" aria-label="שמירת הלוק"><svg class="i"><use href="#i-heart"/></svg></button>
+   </div></div></div>
+  <div class="wrap" id="detail"></div>
+ </div>
+</section>
+<section id="v-closet" class="wrap" hidden></section>
+<section id="v-hair" class="wrap" hidden></section>
+<section id="v-saved" class="wrap" hidden></section>
+</main>
+
+<nav><div>
+<button data-v="today"><svg class="i"><use href="#i-hang"/></svg>הלוק</button>
+<button data-v="closet"><svg class="i"><use href="#i-closet"/></svg>הארון</button>
+<button id="add" aria-label="צילום בגד חדש"><svg class="i"><use href="#i-cam"/></svg></button>
+<button data-v="hair"><svg class="i"><use href="#i-hair"/></svg>שיער</button>
+<button data-v="saved"><svg class="i"><use href="#i-heart"/></svg>שמורים</button>
+</div></nav>
+<dialog id="dlg"><div class="in" id="sheet"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-hang" viewBox="0 0 24 24"><path d="M9 6a3 3 0 1 1 3 3v2l9 6c1 1 .5 2-1 2H4c-1.5 0-2-1-1-2l9-6"/></symbol>
+<symbol id="i-closet" viewBox="0 0 24 24"><path d="M4 3h16v16H4zM12 3v16M9.5 10v2M14.5 10v2M6 19v2M18 19v2"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-hair" viewBox="0 0 24 24"><path d="M5 21V11a7 7 0 0 1 14 0v10M8 12c4 0 6-2 7-4 0 2 1 3 2 4M8 12v2a4 4 0 0 0 8 1"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5M20 12H9a5 5 0 0 0 0 10"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+</defs></svg>
+
+<script>
+{
+const $=i=>document.getElementById(i), rnd=a=>a[Math.random()*a.length|0], ic=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
+
+/* ---------- טבלאות ---------- */
+// צבע: [hex, יחיד, יחידה, רבים, רבות, גוון או null לניטרלי]
+const COL={
+ white:['#fbfbfb','לבן','לבנה','לבנים','לבנות',null],black:['#222126','שחור','שחורה','שחורים','שחורות',null],
+ grey:['#9a9aa2','אפור','אפורה','אפורים','אפורות',null],beige:['#dcc6a4',"בז'","בז'","בז'","בז'",null],
+ brown:['#7b4b2c','חום','חומה','חומים','חומות',null],navy:['#1e2d5c','כחול כהה','כחולה כהה','כחולים כהים','כחולות כהות',null],
+ blue:['#3f6fc9','כחול','כחולה','כחולים','כחולות',220],sky:['#9ccdf2','תכלת','תכלת','תכלת','תכלת',205],
+ teal:['#26a69a','טורקיז','טורקיז','טורקיז','טורקיז',180],green:['#3f9d4f','ירוק','ירוקה','ירוקים','ירוקות',125],
+ yellow:['#ffd23f','צהוב','צהובה','צהובים','צהובות',50],orange:['#f58a2c','כתום','כתומה','כתומים','כתומות',28],
+ red:['#d92b38','אדום','אדומה','אדומים','אדומות',0],pink:['#f97fb0','ורוד','ורודה','ורודים','ורודות',338],
+ purple:['#8f5bd0','סגול','סגולה','סגולים','סגולות',270]};
+// סוג: [שם, מקום, מין 1-4, מזג אוויר, אירועים]
+const KIND={
+ tee:['חולצה קצרה','top',2,'hm','school out home sport'],tank:['גופייה','top',2,'h','home sport out'],
+ shirt:['חולצה יפה','top',2,'hmc','school out party'],hoodie:["סווצ'ר",'top',1,'mc','school out home sport'],
+ knit:['סוודר','top',1,'c','school out party home'],jeans:["ג'ינס",'bottom',1,'hmc','school out home party'],
+ pants:['מכנסיים','bottom',3,'hmc','school out home party'],legs:['טייץ','bottom',1,'hmc','sport home school'],
+ shorts:['מכנסיים קצרים','bottom',3,'h','out home sport school'],skirt:['חצאית','bottom',2,'hm','out party school'],
+ dress:['שמלה','dress',2,'hm','out party'],jacket:["ז'קט",'outer',1,'mc','school out party home sport'],
+ coat:['מעיל','outer',1,'c','school out party home sport'],sneak:['סניקרס','shoes',3,'hmc','school out sport home'],
+ boots:['מגפיים','shoes',3,'c','out party school'],fancy:['נעליים חגיגיות','shoes',4,'hmc','party out'],
+ sandal:['סנדלים','shoes',3,'h','out home party'],bag:['תיק','acc',1,'hmc','out party school'],hat:['כובע','acc',1,'hmc','out sport']};
+const OCC={school:'בית ספר',out:'יציאה עם חברות',party:'מסיבה',sport:'ספורט',home:'בבית'}, WEA={h:'חם',m:'נעים',c:'קר'};
+const SLOT={top:'חולצות',bottom:'מכנסיים וחצאיות',dress:'שמלות',outer:'ז׳קטים ומעילים',shoes:'נעליים',acc:'תיקים וכובעים'};
+const nm=i=>{const k=KIND[i.kind];return k[0]+' '+COL[i.color][k[2]]};
+
+/* ---------- ציורי בגדים לדוגמה ---------- */
+function draw(kind,c){
+ const LS='M62 28L84 18Q100 34 116 18L138 28L172 150L146 158L140 100V182H60V100L54 158L28 150Z',
+ sh='<path d="M36 100h44l26 30q40 6 52 24v14H36z"/>';
+ const P={tee:'M60 30L85 20Q100 38 115 20L140 30L180 70L155 95L142 82V180H58V82L45 95L20 70Z',tank:'M66 20h16q2 34 18 34t18-34h16q0 42 14 56v104H52V76q14-14 14-56z',
+ shirt:LS,hoodie:LS,knit:LS,jacket:LS,coat:'M62 18L84 8Q100 24 116 8L138 18L172 140L146 148L140 90L150 194H50L60 90L54 148L28 140Z',
+ jeans:'M62 8H138L152 192H110L100 74L90 192H48Z',pants:'M62 8H138L160 192H108L100 74L92 192H40Z',legs:'M68 8H132L134 192H108L100 74L92 192H66Z',
+ shorts:'M58 40H142L160 150H106L100 96L94 150H40Z',skirt:'M66 36H134L172 160Q100 178 28 160Z',dress:'M70 12h12q4 24 18 24t18-24h12q0 30 8 44l-8 26L168 184Q100 200 32 184L70 82l-8-26q8-14 8-44z',
+ sneak:'M34 62h40l28 34q56 6 60 30v10H34z',boots:'M58 20h56v92q46 8 50 34v24H58z',fancy:'M30 84q34 34 66 36t74 16v10H84L48 124l-4 40h-8z',sandal:'M30 130q60-20 140-8v16H30z',
+ bag:'M40 84h120l10 92H30z',hat:'M44 122q0-66 56-66t56 66q34 2 38 18H44z'}[kind];
+ const D={jeans:'<path d="M62 24h76M100 24v50M74 24q0 20-14 22M126 24q0 20 14 22" fill="none" stroke="#fff8" stroke-width="2.5"/>',
+ hoodie:'<path d="M74 24q26 44 52 0M72 130h56l8 30H64z" fill="#0002"/><path d="M92 46v24M108 46v24" stroke="#fff" stroke-width="3"/>',
+ jacket:'<path d="M100 28V182" stroke="#0006" stroke-width="3"/><path d="M70 116h18M112 116h18" stroke="#0005" stroke-width="4"/>',
+ coat:'<path d="M100 20V194" stroke="#0006" stroke-width="3"/>',shirt:'<path d="M100 30V182" stroke="#0003" stroke-width="2"/>',
+ sneak:'<path d="M34 126h128v14q-64 8-128 0z" fill="#fff" stroke="#0003"/><path d="M78 76l14-8M88 88l14-8" stroke="#fff" stroke-width="4"/>',
+ bag:'<path d="M64 84q0-54 36-54t36 54" fill="none" stroke="'+c+'" stroke-width="9"/><path d="M36 84h128l-14 40H50z" fill="#0002"/>',
+ skirt:'<path d="M84 38L66 168M100 38v134M116 38l18 130" stroke="#0002" stroke-width="3"/>',dress:'<path d="M70 82h60" stroke="#fff9" stroke-width="5"/>'}[kind]||'';
+ return 'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="400" height="400"><defs><clipPath id="a"><path d="${P}"/></clipPath></defs><path d="${P}" fill="${c}" stroke="#0002" stroke-width="2"/><path clip-path="url(#a)" d="M118 0h90v200h-70z" fill="#0000001c"/>${D}</svg>`);
+}
+const SAMPLES=[['tee','white'],['hoodie','pink'],['shirt','sky'],['tee','yellow'],['jeans','blue'],['skirt','black'],['pants','beige'],['dress','red'],['jacket','navy'],['sneak','white'],['boots','brown'],['bag','yellow']]
+ .map(([kind,color],n)=>({id:'s'+n,kind,color,pat:false,occ:KIND[kind][4].split(' '),img:draw(kind,COL[color][0]),sample:true}));
+
+/* ---------- תסרוקות ---------- */
+// h: אורך s/m/l, o: אירועים, hat: מתאים עם כובע
+const HAIR=[
+ ['pony','קוקו גבוה','ml','sport school out',3,0,['מברישים את כל השיער לאחור ולמעלה.','אוספים בקודקוד וקושרים בגומייה חזקה.','לוקחים קווצה דקה, מלפפים סביב הגומייה ומהדקים בסיכה.']],
+ ['low','קוקו נמוך עם סרט','ml','school party out home',3,1,['עושים שביל באמצע ומחליקים עם מברשת.','קושרים קוקו נמוך בעורף.','קושרים סרט בצבע של הלוק סביב הגומייה.']],
+ ['bun','פקעת מבולגנת','ml','home out school',4,0,['אוספים לקוקו גבוה.','מסובבים את הקוקו סביב עצמו ומהדקים בגומייה שנייה.','מושכים בעדינות כמה קווצות מסביב לפנים.']],
+ ['braid','צמה בצד','ml','school out party home',6,1,['מעבירים את כל השיער לכתף אחת.','מחלקים לשלוש קווצות וקולעים עד הסוף.','קושרים ומושכים קצת את הצדדים כדי שהצמה תיראה עבה.']],
+ ['two','שתי צמות','ml','school sport out',8,1,['מחלקים את השיער לשניים עם שביל באמצע.','קולעים כל צד לצמה וקושרים.','מוסיפים גומיות צבעוניות שמתאימות ללוק.']],
+ ['half','חצי אסוף','ml','school out party',3,0,['אוספים רק את החלק העליון, מהאוזניים ומעלה.','קושרים בגומייה קטנה או מסובבים לפקעת קטנה.','משאירים את כל השאר פזור.']],
+ ['waves','גלים פזורים','ml','party out home',10,1,['קולעים צמות רפויות בשיער לח ומחכים שיתייבש.','פותחים את הצמות ומפרידים עם האצבעות.','מוסיפים קצת קרם לחות לקצוות.']],
+ ['space','שתי פקעות','ml','party out',7,0,['מחלקים לשניים עם שביל באמצע.','אוספים כל צד לקוקו גבוה.','מסובבים כל קוקו לפקעת ומהדקים בסיכות.']],
+ ['band','קשת לשיער','sml','school out party home',1,0,['מברישים את השיער ומשאירים פזור.','מניחים קשת בצבע של הלוק קצת אחרי קו השיער.','מוציאים קווצה קטנה מכל צד.']],
+ ['clips','סיכות צבעוניות','sml','school out party home',2,1,['עושים שביל בצד.','מסיטים את הצד הקטן לאחור.','מהדקים שתיים או שלוש סיכות אחת ליד השנייה.']],
+ ['bubble','קוקו בועות','l','party out sport',5,0,['קושרים קוקו גבוה.','מוסיפים גומייה קטנה כל כמה סנטימטרים לאורך הקוקו.','מושכים בעדינות כל קטע כדי ליצור בועה.']],
+ ['tuck','מוחלק עם שביל בצד','s','party school out sport',2,1,['מרטיבים מעט ועושים שביל עמוק בצד.','מחליקים עם מסרק ומעט ג׳ל.','מכניסים צד אחד מאחורי האוזן.']]
+].map(([id,name,h,o,min,hat,steps])=>({id,name,h,o,min,hat,steps}));
+const HC=['#2a1a17','#5a3320','#96602f','#e0b25a','#b5451f'], SC=['#fbdcc3','#eebd94','#c68a5c','#8a5636'];
+function head(id,acc){
+ const H=HC[S.hc],K=SC[S.sk],e=(x,y,a,b=a,f=H)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`,
+ p=(d,f=H)=>`<path d="${d}" fill="${f}"/>`, line='stroke="#0003" stroke-width="2" fill="none"';
+ const br=(x,t)=>[0,1,2,3,4].map(n=>e(x+(n%2?3:-3),116+n*17,12-n,12)+`<path d="M${x-7} ${112+n*17}l7 8 7-8" ${line}/>`).join('')+e(x,198,6,5,acc)+p(`M${x-5} 200h10l4 16h-18z`);
+ const long=p('M52 88Q50 26 100 26T148 88L156 180Q140 190 126 178V90H74V178Q60 190 44 180Z'),
+ wav=p('M52 88Q50 26 100 26T148 88Q164 104 152 124Q168 142 154 160Q160 182 140 188Q122 186 126 166V90H74V166Q78 186 60 188Q40 182 46 160Q32 142 48 124Q36 104 52 88Z'),
+ bob=p('M50 92Q46 26 100 26T150 92Q154 120 142 134L124 130V90H76V130L58 134Q46 120 50 92Z'),loose=S.hl==='s'?bob:long;
+ const cap=p('M56 92Q50 30 100 30T144 92Q138 66 100 58Q62 66 56 92Z'),mid=p('M54 100Q48 30 100 30T146 100Q142 70 100 46Q58 70 54 100Z'),side=p('M54 100Q48 30 100 30T146 100Q142 74 84 46Q66 62 54 100Z');
+ const back={pony:p('M92 26Q140-10 164 40Q178 90 158 130Q150 90 140 66Q126 40 100 36Z'),low:p('M130 130Q160 130 156 160Q152 196 134 208Q138 170 124 150Z'),bun:e(100,20,27,22),half:loose+e(100,20,17,15),waves:wav,
+  space:e(60,34,22)+e(140,34,22),band:loose,clips:loose,bubble:[0,1,2,3].map(n=>e(140+n*6,34+n*29,15-n,16)).join('')+[0,1,2].map(n=>e(143+n*6,49+n*29,9,3.5,acc)).join(''),tuck:bob}[id]||'';
+ const front={pony:cap+e(104,28,12,6,acc),low:mid+p('M128 138l-14-10v20zM130 138l16-10v20z',acc),bun:cap+`<path d="M82 20q18-16 34 0M84 28q18 10 32-2" ${line}/>`+`<path d="M58 84q-6 20 0 32M142 84q6 20 0 32" stroke="${H}" stroke-width="4" fill="none" stroke-linecap="round"/>`,
+  braid:side+br(142),two:mid+br(52)+br(148),half:cap+e(100,33,13,4,acc),waves:side,space:mid+`<path d="M50 32q10-12 20 0M130 32q10-12 20 0" ${line}/>`+e(66,52,9,4,acc)+e(134,52,9,4,acc),
+  band:cap+`<path d="M52 84Q54 38 100 38T148 84" fill="none" stroke="${acc}" stroke-width="10" stroke-linecap="round"/>`,clips:side+`<path d="M118 58l16 10M124 50l15 11M113 67l17 9" stroke="${acc}" stroke-width="6" stroke-linecap="round"/>`,bubble:cap+e(122,34,9,7,acc),tuck:side}[id];
+ return `<svg viewBox="0 0 200 220" aria-hidden="true">${back}${p('M34 220Q36 168 86 162V140H114V162Q164 168 166 220Z',K)}${p('M34 220Q36 172 74 164Q100 190 126 164Q164 172 166 220Z',acc)}${p('M87 138h26v14q-13 8-26 0z','#0002')}<ellipse cx="100" cy="98" rx="43" ry="50" fill="${K}"/><path d="M78 100q6-6 12 0M110 100q6-6 12 0" stroke="#3a1c14" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M88 122q12 11 24 0" stroke="#b03a50" stroke-width="3.5" fill="none" stroke-linecap="round"/>${e(74,113,7,4,'#ff6f8f55')}${e(126,113,7,4,'#ff6f8f55')}${front}</svg>`;
+}
+
+/* ---------- שמירה במכשיר ---------- */
+const mo=new Date().getMonth();
+let S={occ:'school',wea:mo<2||mo>10?'c':mo>4&&mo<9?'h':'m',hl:'l',hc:1,sk:0};
+try{const o=JSON.parse(localStorage.closet||'{}');for(const k in S)if(k in o)S[k]=o[k]}catch{}
+if(!OCC[S.occ])S.occ='school';if(!WEA[S.wea])S.wea='m';
+const keep=()=>{try{localStorage.closet=JSON.stringify(S)}catch{}};
+let items=[],looks=[],db=null;
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('closet',1);r.onupgradeneeded=()=>{r.result.createObjectStore('items',{keyPath:'id'});r.result.createObjectStore('looks',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const all=s=>new Promise((ok,no)=>{const r=db.transaction(s).objectStore(s).getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const write=(s,f)=>new Promise((ok,no)=>{if(!db)return no(Error('no db'));const t=db.transaction(s,'readwrite');f(t.objectStore(s));t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)});
+const put=(s,v)=>write(s,o=>o.put(v)).catch(()=>toast('לא הצלחתי לשמור במכשיר. אולי נגמר המקום?'));
+const del=(s,id)=>write(s,o=>o.delete(id)).catch(()=>toast('המחיקה לא נשמרה'));
+
+/* ---------- מנוע השילובים ---------- */
+const slot=i=>KIND[i.kind][1], find=id=>items.find(i=>i.id===id)||SAMPLES.find(i=>i.id===id);
+// כל עוד חסר סוג בגד בסיסי, דוגמאות ממלאות את מקומו
+function pool(s){const r=items.filter(i=>slot(i)===s);return r.length||(items.length&&/dress|outer|acc/.test(s))?r:SAMPLES.filter(i=>slot(i)===s)}
+// ג'ינס כחול הולך עם הכול, לכן נחשב ניטרלי
+const hue=i=>i.kind==='jeans'&&/blue|sky/.test(i.color)?null:COL[i.color][5];
+function pair(a,b){
+ const x=hue(a),y=hue(b);let v;
+ if(x===null&&y===null)v=a.color===b.color?.7:.78;else if(x===null||y===null)v=.92;
+ else{let d=Math.abs(x-y);d=Math.min(d,360-d);v=d<16?.84:d<62?.72:d<112?.35:d<150?.5:.66}
+ return v-(a.pat&&b.pat?.35:0);
+}
+const fit=i=>(i.occ.includes(S.occ)?0:-.6)+(KIND[i.kind][3].includes(S.wea)?0:-.6)-(i.worn&&Date.now()-i.worn<2.5*864e5?.4:0);
+const score=l=>{let p=0,n=0;for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){p+=pair(l[a],l[b]);n++}
+ const cols=new Set(l.filter(i=>hue(i)!==null).map(i=>i.color)).size;
+ return (n?p/n:.8)+l.reduce((s,i)=>s+fit(i),0)/l.length*1.5-(cols>2?.25*(cols-2):0)+(cols?0:-.08)};
+let cur=null,hist=[],seen=[],locks=new Set();
+function make(force=[],ban=null){
+ const L={};for(const i of force)L[slot(i)]=i;
+ const g=s=>L[s]?[L[s]]:pool(s).filter(i=>i.id!==ban);
+ const base=[];
+ if(!L.dress)for(const t of g('top'))for(const b of g('bottom'))base.push([t,b]);
+ if(!L.top&&!L.bottom)for(const d of g('dress'))base.push([d]);
+ if(!base.length)return null;
+ const add=(l,s,must)=>{let best=null,bs=-9;for(const i of g(s)){const v=score([...l,i])+Math.random()*.1;if(v>bs)bs=v,best=i}
+  return best&&(must||L[s]||fit(best)>-.5)?[...l,best]:l};
+ return base.map(l=>({l,v:score(l)+Math.random()*.16})).sort((a,b)=>b.v-a.v).slice(0,40).map(({l})=>{
+  l=add(l,'shoes',true);if(S.wea!=='h'||L.outer)l=add(l,'outer');l=add(l,'acc');
+  const k=l.map(i=>i.id).sort().join();return{l,k,v:score(l)+Math.random()*.12-(seen.includes(k)?1.5:0)}}).sort((a,b)=>b.v-a.v)[0];
+}
+const accent=l=>{const c=l.find(i=>hue(i)!==null);return c?COL[c.color][0]:'#f97fb0'};
+function hairFor(l){
+ const hat=l.some(i=>i.kind==='hat'),o=HAIR.filter(h=>h.h.includes(S.hl)).map(h=>({h,v:(h.o.includes(S.occ)?1:0)+(hat&&!h.hat?-2:0)+(S.wea==='h'&&/pony|bun|two|space|bubble/.test(h.id)?.4:0)+(S.wea==='c'&&/low|braid|waves/.test(h.id)?.3:0)+Math.random()*.6}));
+ return o.sort((a,b)=>b.v-a.v)[0].h;
+}
+function why(l){
+ const c=[...new Set(l.filter(i=>hue(i)!==null).map(i=>i.color))],n=x=>COL[x][1];
+ if(!c.length)return'הכול בצבעים רגועים שהולכים עם הכול. סרט או תיק צבעוני יוסיפו קפיצה.';
+ if(c.length===1)return`הכוכב כאן הוא ה${n(c[0])}, וכל השאר רגוע ונותן לו לבלוט.`;
+ const v=pair({color:c[0]},{color:c[1]});
+ return v>.7?`${n(c[0])} ו${n(c[1])} הם צבעים שכנים, ולכן הם נראים טוב יחד.`:v>.6?`${n(c[0])} ו${n(c[1])} הם צבעים מנוגדים, וזה עושה לוק נועז ושמח.`:`${n(c[0])} ו${n(c[1])} זה שילוב אמיץ. אם זה יותר מדי, החליפי אחד מהם בצבע רגוע.`;
+}
+function tip(l){const h=k=>l.some(i=>k.includes(i.kind));
+ if(S.wea==='c'&&!l.some(i=>slot(i)==='outer'))return'קר היום, אז קחי גם ז׳קט או מעיל. צלמי אותם לארון ואשלב אותם.';
+ if(S.occ==='sport')return'בחרי נעליים סגורות ונוחות, ובקבוק מים ביד.';
+ if(h(['skirt'])&&h(['tee','shirt','knit']))return'הכניסי את החולצה לתוך החצאית.';
+ if(h(['jeans'])&&h(['tee','shirt']))return'הכניסי רק את החלק הקדמי של החולצה לג׳ינס.';
+ if(h(['jeans','pants'])&&h(['sneak']))return'קפלי את המכנסיים פעם אחת למטה, כדי שיראו את הנעליים.';
+ if(h(['dress'])&&h(['jacket']))return'השאירי את הז׳קט פתוח, כדי שיראו את השמלה.';
+ if(h(['hoodie']))return'הפשילי קצת את השרוולים ושימי צמיד.';
+ return'הוסיפי תכשיט אחד קטן בצבע שכבר מופיע בלוק.'}
+
+/* ---------- תצוגה ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const chips=(o,on,a)=>Object.entries(o).map(([k,v])=>`<button class="chip" data-${a}="${k}" aria-pressed="${on(k)}">${v}</button>`).join('');
+const POS={top:[4,5,56,45],bottom:[8,45,48,53],dress:[3,5,58,92],outer:[58,5,42,44],acc:[64,48,30,24],shoes:[59,73,38,25]};
+function today(){
+ $('occ').innerHTML=chips(OCC,k=>k===S.occ,'occ');$('wea').innerHTML=chips(WEA,k=>k===S.wea,'wea');
+ $('back').disabled=!hist.length;$('back').style.opacity=hist.length?1:.4;
+ if(!cur)return;
+ const l=cur.l;
+ $('board').innerHTML='<div class="rail"></div>'+l.map((i,n)=>{const[x,y,w,h]=POS[slot(i)];return`<button data-swap="${i.id}" aria-label="החלפת ${nm(i)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%;animation-delay:${n*60}ms"><img src="${i.img}" alt=""></button>`}).join('');
+ const sv=looks.some(x=>x.k===cur.k);$('love').className=sv?'on':'';$('love').setAttribute('aria-pressed',sv);
+ const ex=l.some(i=>i.sample);
+ $('detail').innerHTML=`<div><h2>למה זה עובד</h2><p>${why(l)}</p><p>${tip(l)}</p></div>
+ <button class="hairband" data-hair="${cur.h.id}">${head(cur.h.id,accent(l))}<span>והשיער<b>${cur.h.name}</b>${cur.h.min} דק׳, איך עושים?</span></button>
+ <div><h2>מה בלוק</h2>${l.map(i=>`<div class="row"><img src="${i.img}" alt=""><span>${nm(i)}${i.sample?'<small>בגד לדוגמה</small>':''}</span><button data-lock="${i.id}" aria-pressed="${locks.has(i.id)}">${locks.has(i.id)?'נשאר':'להשאיר'}</button><button data-swap="${i.id}">להחליף</button></div>`).join('')}
+ ${ex?'<p class="mute" style="margin-top:10px">בגדים לדוגמה ייעלמו כשתצלמי בגדים משלך.</p>':''}
+ <div class="two"><button id="wore">לבשתי את זה היום</button></div></div>`;
+}
+function step(n){if(!n)return toast('אין מספיק בגדים לשילוב כזה. צלמי עוד חולצה או מכנסיים.');
+ if(cur)hist.push(cur);if(hist.length>30)hist.shift();n.h=hairFor(n.l);cur=n;seen.push(n.k);if(seen.length>25)seen.shift();today()}
+const fresh=()=>step(make(cur?cur.l.filter(i=>locks.has(i.id)):[]));
+function swap(id){const i=find(id),s=slot(i);locks.delete(id);
+ const rest=cur.l.filter(x=>x.id!==id);
+ if(!pool(s).some(x=>x.id!==id))return toast('זה היחיד מהסוג הזה בארון. צלמי עוד אחד.');
+ // מחליפים רק את הפריט הזה, כל השאר נשאר
+ const o=pool(s).filter(x=>x.id!==id).map(x=>{const l=cur.l.map(y=>y.id===id?x:y),k=l.map(y=>y.id).sort().join();return{l,k,v:score(l)+Math.random()*.15-(seen.includes(k)?1:0)}}).sort((a,b)=>b.v-a.v)[0];step(o)}
+
+let cf='all';
+function closet(){
+ const mine=items.length,src=mine?items:SAMPLES,f=src.filter(i=>cf==='all'||slot(i)===cf);
+ $('v-closet').innerHTML=`<div class="scroll">${chips({all:'הכול',...SLOT},k=>k===cf,'cf')}</div>
+ <p class="mute" style="margin-top:10px">${mine?(mine===1?'בגד אחד':mine+' בגדים')+' בארון. לחיצה על בגד פותחת אותו.':'אלה בגדים לדוגמה. לחצי על המצלמה וצלמי את הבגד הראשון שלך.'}</p>
+ <div class="grid">${f.map(i=>`<button class="it" data-item="${i.id}"><img src="${i.img}" alt="" loading="lazy">${nm(i)}${i.sample?'<small>דוגמה</small>':''}</button>`).join('')}</div>${f.length?'':'<div class="empty">אין כאן עדיין כלום. צלמי בגד והוא יופיע כאן.</div>'}`;
+}
+function hairs(){
+ const a=accent(cur?cur.l:[]),l=HAIR.filter(h=>h.h.includes(S.hl)).sort((x,y)=>(y.id===cur?.h.id)-(x.id===cur?.h.id)||y.o.includes(S.occ)-x.o.includes(S.occ));
+ $('v-hair').innerHTML=`<p class="mute">אורך השיער שלי</p><div class="scroll">${chips({s:'קצר',m:'עד הכתפיים',l:'ארוך'},k=>k===S.hl,'hl')}</div>
+ <div class="hairs">${l.map(h=>`<button data-hair="${h.id}" class="${h.id===cur?.h.id?'best':''}">${head(h.id,a)}${h.name}<small>${h.id===cur?.h.id?'מתאים ללוק עכשיו':h.o.includes(S.occ)?'טוב ל'+(S.occ==='home'?'בית':OCC[S.occ]):h.min+' דק׳'}</small></button>`).join('')}</div>`;
+}
+function saved(){
+ $('v-saved').innerHTML=looks.length?`<div class="looks">${[...looks].reverse().map(k=>{const l=k.ids.map(find).filter(Boolean);return`<div class="look"><div class="p">${l.map(i=>`<img src="${i.img}" alt="${nm(i)}">`).join('')}</div><h3>${OCC[k.occ]}</h3><p class="mute">${HAIR.find(h=>h.id===k.hair)?.name||''}${l.length<k.ids.length?'. בגד אחד כבר לא בארון':''}</p><div class="two"><button class="main" data-wear="${k.id}">פתיחה</button><button data-unlook="${k.id}">הסרה</button></div></div>`}).join('')}</div>`
+ :'<div class="empty"><h2>עוד אין לוקים שמורים</h2><p>כשתראי שילוב שאת אוהבת, לחצי על הלב.</p></div>';
+}
+let view='today';
+const T={today:'מה לובשים היום?',closet:'הארון שלי',hair:'מה עושים עם השיער?',saved:'הלוקים שאהבתי'};
+function show(v=view){const ch=v!==view;view=v;$('title').textContent=T[v];for(const k in T)$('v-'+k).hidden=k!==v;
+ document.querySelectorAll('nav [data-v]').forEach(b=>b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ ({today,closet,hair:hairs,saved})[v]();if(ch)scrollTo(0,0)}
+let tt,undo;
+function toast(m,u){undo=u;$('toast').innerHTML=`<span>${m}</span>${u?'<button id="undo">ביטול</button>':''}`;$('toast').hidden=false;
+ ($('dlg').open?$('dlg'):document.body).append($('toast'));clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,u?6000:3500)}
+const sheet=(t,h)=>{$('sheet').innerHTML=`<div class="top"><h2>${t}</h2><button id="close" aria-label="סגירה">${ic('x')}</button></div>`+h;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
+$('dlg').addEventListener('close',()=>{document.body.append($('toast'));queue=[];E=null});
+
+/* ---------- צילום, הסרת רקע וזיהוי צבע ---------- */
+let queue=[],total=0,E=null;
+const addSheet=()=>sheet('בגד חדש',`<p>הניחי את הבגד על רצפה או סדין בצבע חלק, שונה מהבגד, באור טוב. צלמי מלמעלה כך שרואים את כולו.</p>
+ <label class="big">${ic('cam')}צילום<input type="file" id="cam" accept="image/*" capture="environment"></label>
+ <label class="big alt">בחירה מהתמונות<input type="file" id="gal" accept="image/*" multiple></label>
+ <p class="mute">אפשר לבחור כמה תמונות יחד. התמונות נשארות רק במכשיר הזה.</p>`);
+async function nextPhoto(){
+ const f=queue.shift();if(!f){$('dlg').close();return show()}
+ const u=URL.createObjectURL(f);
+ try{const im=new Image();im.src=u;await im.decode();
+  const k=Math.min(1,520/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),c=document.createElement('canvas');
+  c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  E={w,h,src:x.getImageData(0,0,w,h),tol:38,seeds:[],isNew:true,pat:false};cut();guess();editor();
+ }catch{toast('לא הצלחתי לפתוח את התמונה. נסי תמונה אחרת.');if(queue.length)nextPhoto();else addSheet()}
+ finally{URL.revokeObjectURL(u)}
+}
+const dist=(d,a,r,g,b)=>{const m=(d[a]+r)/2,x=d[a]-r,y=d[a+1]-g,z=d[a+2]-b;return Math.sqrt((2+m/256)*x*x+4*y*y+(2+(255-m)/256)*z*z)/2};
+function cut(){
+ const{w,h,src,tol,seeds}=E,d=src.data,N=w*h,bg=new Uint8Array(N);
+ if(tol>0){
+  const bins={},q=[];let cnt=0;
+  const edge=i=>{const a=i*4,k=(d[a]>>5)+','+(d[a+1]>>5)+','+(d[a+2]>>5),b=bins[k]??=[0,0,0,0];b[0]++;b[1]+=d[a];b[2]+=d[a+1];b[3]+=d[a+2];cnt++;q.push(i)};
+  for(let x=0;x<w;x++){edge(x);edge(N-1-x)}for(let y=1;y<h-1;y++){edge(y*w);edge(y*w+w-1)}
+  const P=Object.values(bins).filter(b=>b[0]>cnt*.05).map(b=>[b[1]/b[0],b[2]/b[0],b[3]/b[0]]);
+  for(const s of seeds){const a=s*4;P.push([d[a],d[a+1],d[a+2]])}
+  const ok=i=>P.some(p=>dist(d,i*4,...p)<tol),st=[];
+  for(const i of[...q,...seeds])if(!bg[i]&&ok(i)){bg[i]=1;st.push(i)}
+  while(st.length){const i=st.pop(),x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&!bg[j]&&ok(j)){bg[j]=1;st.push(j)}}
+  // מסירים כתמים קטנים שנשארו
+  const lab=new Int32Array(N),sz=[0];
+  for(let s=0;s<N;s++)if(!bg[s]&&!lab[s]){const n=sz.length;let c=0;lab[s]=n;st.push(s);while(st.length){const i=st.pop(),x=i%w;c++;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&!bg[j]&&!lab[j]){lab[j]=n;st.push(j)}}sz.push(c)}
+  const mx=Math.max(...sz);if(mx<N*.02)bg.fill(0);else for(let i=0;i<N;i++)if(lab[i]&&sz[lab[i]]<mx*.06)bg[i]=1;
+  E.failed=mx<N*.02;
+ }
+ const out=new ImageData(new Uint8ClampedArray(d),w,h);let x0=w,x1=0,y0=h,y1=0;
+ for(let i=0;i<N;i++){const x=i%w,y=i/w|0;if(bg[i]){out.data[i*4+3]=0;continue}
+  if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  let n=0;if(x&&bg[i-1])n++;if(x<w-1&&bg[i+1])n++;if(y&&bg[i-w])n++;if(y<h-1&&bg[i+w])n++;if(n)out.data[i*4+3]=n>1?90:170}
+ E.bg=bg;E.out=out;E.box=[x0,y0,x1-x0+1,y1-y0+1];
+}
+function cls(r,g,b){
+ r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),c=M-m,l=(M+m)/2;
+ if(l<.13)return'black';if(c<.09)return l>.76?'white':l<.24?'black':'grey';
+ let H=M===r?(g-b)/c:M===g?2+(b-r)/c:4+(r-g)/c;H=(H*60+360)%360;
+ if(H>12&&H<55){if(c<.34&&l>.55)return l>.9?'white':'beige';if(l<.42&&c<.62)return'brown'}
+ if(H<12||H>348)return l>.68?'pink':'red';
+ return H<40?'orange':H<68?'yellow':H<165?'green':H<194?'teal':H<252?(l<.26?'navy':l>.68?'sky':'blue'):H<292?'purple':'pink';
+}
+function guess(){
+ const{w,h,src,bg,box:[x,y,bw,bh]}=E,d=src.data,n={};let t=0;
+ for(let i=0;i<w*h;i+=3)if(!bg[i]){const k=cls(d[i*4],d[i*4+1],d[i*4+2]);n[k]=(n[k]||0)+1;t++}
+ const s=Object.entries(n).sort((a,b)=>b[1]-a[1]);let c=s[0]?.[0]||'white';if(c==='grey'&&n.white>t*.25)c='white';
+ E.color=c;const near=[['white','grey'],['black','grey'],['black','navy'],['blue','navy'],['blue','sky'],['brown','beige'],['red','pink'],['brown','orange'],['brown','black'],['white','beige'],['white','sky'],['yellow','orange']];
+ const z=s.find(a=>a[0]!==c);E.pat=!!z&&z[1]>t*.22&&!near.some(p=>p.includes(c)&&p.includes(z[0]));
+ if(!E.kind||E.auto){E.auto=true;const r=bh/bw;let gap=0;const yy=y+(bh*.85|0);for(let i=bw*.3|0;i<bw*.7;i++)gap+=bg[yy*w+x+i];
+  E.kind=r<.75?'sneak':r>1.25&&gap>3?(/blue|navy|sky/.test(c)?'jeans':'pants'):r>1.5?'dress':'tee';E.occ=KIND[E.kind][4].split(' ')}
+}
+function editor(){
+ const n=E.isNew;
+ sheet(n?'הבגד שלך'+(total>1?` (${total-queue.length} מתוך ${total})`:''):nm(E),(n?`<canvas id="shot" aria-label="הבגד אחרי הסרת הרקע"></canvas>
+ <div><label for="tol">ניקוי הרקע</label><input type="range" id="tol" min="0" max="95" value="${E.tol}"><p class="mute">נשאר רקע? לחצי עליו בתמונה והוא יימחק. נמחק חלק מהבגד? הזיזי את הפס לצד ימין.</p></div>`:`<img id="shot" src="${E.img}" alt="">`)+`
+ <div><h3>מה זה?</h3><div class="wraprow" id="ek">${chips(Object.fromEntries(Object.entries(KIND).map(([k,v])=>[k,v[0]])),k=>k===E.kind,'kind')}</div></div>
+ <div><h3>צבע עיקרי</h3><div class="wraprow" id="ec">${Object.entries(COL).map(([k,v])=>`<button class="sw" data-color="${k}" aria-pressed="${k===E.color}" aria-label="${v[1]}" title="${v[1]}" style="background:${v[0]}"></button>`).join('')}</div></div>
+ <div class="wraprow"><button class="chip" data-pat aria-pressed="${E.pat}">יש עליו דוגמה או הדפס</button></div>
+ <div><h3>לאן לובשים?</h3><div class="wraprow" id="eo">${chips(OCC,k=>E.occ.includes(k),'eo')}</div></div>
+ <button class="main" id="save">${n?'לארון!':'שמירה'}</button>
+ ${n?'':'<div class="two" style="margin:0"><button id="around">בניית לוק סביב הבגד</button><button id="rm">הוצאה מהארון</button></div>'}`);
+ if(n)paint();
+}
+function paint(){const c=$('shot');c.width=E.w;c.height=E.h;c.getContext('2d').putImageData(E.out,0,0)}
+function press(){const s=(q,k,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',f(b.dataset[k])));
+ s('#ek button','kind',k=>k===E.kind);s('#ec button','color',k=>k===E.color);s('#eo button','eo',k=>E.occ.includes(k));s('[data-pat]','pat',()=>E.pat)}
+async function save(){
+ if(!E.occ.length)return toast('בחרי לפחות מקום אחד שלובשים אליו');
+ const{isNew,kind,color,pat,occ}=E;
+ if(isNew){const c=document.createElement('canvas'),[x,y,w,h]=E.box,t=document.createElement('canvas');t.width=E.w;t.height=E.h;t.getContext('2d').putImageData(E.out,0,0);
+  c.width=w;c.height=h;c.getContext('2d').drawImage(t,-x,-y);
+  const it={id:'i'+Date.now().toString(36)+(Math.random()*1e4|0),kind,color,pat,occ,img:c.toDataURL('image/webp',.86),at:Date.now()};
+  items.push(it);await put('items',it);navigator.storage?.persist?.().catch(()=>{});toast(nm(it)+' נכנס לארון');refresh(it);nextPhoto();
+ }else{const it=find(E.id);Object.assign(it,{kind,color,pat,occ});await put('items',it);$('dlg').close();refresh();show()}
+}
+// אחרי שינוי בארון, הלוק הנוכחי מתעדכן ומוותר על דוגמאות שכבר לא צריך
+function refresh(it){locks.clear();hist=[];seen=[];cur=null;step(make(it&&slot(it)!=='acc'?[it]:[]));show()}
+
+const hairSheet=id=>{const h=HAIR.find(x=>x.id===id);sheet(h.name,`<div class="hairband" style="justify-content:center">${head(id,accent(cur?cur.l:[])).replace('<svg','<svg style="width:190px"')}</div><p class="mute">${h.min} דקות בערך</p><ol>${h.steps.map(s=>`<li>${s}</li>`).join('')}</ol><button class="main" data-usehair="${id}">זה השיער ללוק שלי</button>`)};
+const settings=()=>{const sw=(a,k,n)=>a.map((c,i)=>`<button class="sw" data-${k}="${i}" aria-pressed="${S[k]===i}" aria-label="${n} ${i+1}" style="background:${c}"></button>`).join('');
+ sheet('הגדרות',`<div><h3>צבע השיער בציורים</h3><div class="wraprow">${sw(HC,'hc','שיער')}</div></div><div><h3>גוון העור בציורים</h3><div class="wraprow">${sw(SC,'sk','גוון')}</div></div>
+ ${self===top?`<div><h3>גיבוי והעברה</h3><p>הבגדים שמורים רק במכשיר הזה. כדי להעביר מהטלפון לטאבלט, שמרי קובץ גיבוי ופתחי אותו במכשיר השני.</p><div class="two"><button id="exp">שמירת גיבוי</button><label class="big alt" style="min-height:44px;font-size:17px;padding:0 16px">פתיחת גיבוי<input type="file" id="imp" accept=".json,application/json"></label></div></div>
+ <div><h3>התקנה על המסך</h3><p>באייפון ובאייפד: כפתור השיתוף בספארי, ואז "הוספה למסך הבית". באנדרואיד: תפריט שלוש הנקודות, ואז "התקנת האפליקציה".</p></div>`:''}`)};
+async function exportAll(){
+ const f=new File([JSON.stringify({closet:1,items,looks})],'closet.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})){try{return await navigator.share({files:[f]})}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='closet.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function importAll(f){
+ try{const o=JSON.parse(await f.text()),id=x=>/^[a-z0-9]{1,40}$/.test(x);if(o.closet!==1)throw 0;
+  const I=o.items.filter(i=>id(i.id)&&Object.hasOwn(KIND,i.kind)&&Object.hasOwn(COL,i.color)&&Array.isArray(i.occ)&&/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(i.img)).map(i=>({id:i.id,kind:i.kind,color:i.color,pat:!!i.pat,occ:i.occ.filter(k=>Object.hasOwn(OCC,k)),img:i.img,at:+i.at||0,worn:+i.worn||0}));
+  const L=o.looks.filter(l=>id(l.id)&&Object.hasOwn(OCC,l.occ)&&Array.isArray(l.ids)&&l.ids.every(id)).map(l=>({id:l.id,k:String(l.k),ids:l.ids,occ:l.occ,hair:String(l.hair)}));
+  await write('items',s=>I.forEach(i=>s.put(i)));await write('looks',s=>L.forEach(i=>s.put(i)));
+  items=await all('items');looks=await all('looks');$('dlg').close();refresh();toast(`נוספו ${I.length} בגדים מהגיבוי`)
+ }catch{toast('הקובץ הזה לא נפתח. בחרי קובץ גיבוי שנשמר מהאפליקציה.')}}
+
+/* ---------- אירועים ---------- */
+document.addEventListener('click',async e=>{
+ if(e.target===$('dlg'))return $('dlg').close();
+ if(e.target.id==='shot'&&E?.isNew){const c=e.target,r=c.getBoundingClientRect(),k=Math.min(r.width/E.w,r.height/E.h),x=(e.clientX-r.left-(r.width-E.w*k)/2)/k|0,y=(e.clientY-r.top-(r.height-E.h*k)/2)/k|0;
+  if(x<0||y<0||x>=E.w||y>=E.h||E.bg[y*E.w+x])return;E.tol||=38;$('tol').value=E.tol;E.seeds.push(y*E.w+x);cut();paint();return toast('נמחק',()=>{E.seeds.pop();cut();paint()})}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)show(d.v);
+ else if(d.occ){S.occ=d.occ;keep();seen=[];fresh()}
+ else if(d.wea){S.wea=d.wea;keep();seen=[];fresh()}
+ else if(d.swap)swap(d.swap);
+ else if(d.lock){locks.has(d.lock)?locks.delete(d.lock):locks.add(d.lock);today()}
+ else if(d.cf){cf=d.cf;closet()}
+ else if(d.hl){S.hl=d.hl;keep();if(cur)cur.h=hairFor(cur.l);hairs()}
+ else if(d.hc||d.sk){if(d.hc)S.hc=+d.hc;else S.sk=+d.sk;keep();settings();show()}
+ else if(d.hair)hairSheet(d.hair);
+ else if(d.usehair){cur.h=HAIR.find(h=>h.id===d.usehair);$('dlg').close();show('today')}
+ else if(d.item){const i=find(d.item);if(i.sample)return toast('זה רק בגד לדוגמה. לחצי על המצלמה כדי להוסיף בגד משלך.');E={...i,occ:[...i.occ]};editor()}
+ else if(d.kind){E.kind=d.kind;E.auto=false;E.occ=KIND[d.kind][4].split(' ');press()}
+ else if(d.color){E.color=d.color;press()}
+ else if('pat'in d){E.pat=!E.pat;press()}
+ else if(d.eo){E.occ=E.occ.includes(d.eo)?E.occ.filter(k=>k!==d.eo):[...E.occ,d.eo];press()}
+ else if(d.wear){const k=looks.find(l=>l.id===d.wear),l=k.ids.map(find).filter(Boolean);if(!l.length)return toast('הבגדים של הלוק הזה כבר לא בארון');locks.clear();if(cur)hist.push(cur);cur={l,k:k.k,h:HAIR.find(h=>h.id===k.hair)||HAIR[0]};show('today')}
+ else if(d.unlook){const k=looks.find(l=>l.id===d.unlook);looks=looks.filter(l=>l!==k);del('looks',k.id);saved();toast('הלוק הוסר',()=>{looks.push(k);put('looks',k);show()})}
+ else switch(b.id){
+  case'next':fresh();break;
+  case'back':if(hist.length){cur=hist.pop();today()}break;
+  case'love':{const k=looks.find(l=>l.k===cur.k);if(k){looks=looks.filter(l=>l!==k);del('looks',k.id);toast('הוסר מהשמורים')}else{const n={id:'l'+Date.now().toString(36),k:cur.k,ids:cur.l.map(i=>i.id),occ:S.occ,hair:cur.h.id};looks.push(n);put('looks',n);toast('הלוק נשמר')}today();break}
+  case'wore':{const l=cur.l.filter(i=>!i.sample);if(!l.length)return toast('אלה בגדים לדוגמה. צלמי קודם בגדים משלך.');l.forEach(i=>{i.worn=Date.now();put('items',i)});toast('רשמתי. בימים הקרובים אציע בגדים אחרים.');break}
+  case'add':addSheet();break;case'set':settings();break;case'close':$('dlg').close();break;
+  case'save':b.disabled=true;await save();b.disabled=false;break;
+  case'around':{const i=find(E.id);$('dlg').close();cur=null;locks=new Set([i.id]);step(make([i]));show('today');break}
+  case'rm':{const i=find(E.id);items=items.filter(x=>x!==i);del('items',i.id);$('dlg').close();refresh();toast(nm(i)+' יצא מהארון',()=>{items.push(i);put('items',i);refresh()});break}
+  case'undo':{const u=undo;$('toast').hidden=true;u?.();break}
+  case'exp':exportAll();break}
+});
+document.addEventListener('change',e=>{const f=e.target.files;if(!f?.length)return;
+ if(e.target.id==='imp')return importAll(f[0]);queue=[...f];total=queue.length;nextPhoto()});
+let raf;document.addEventListener('input',e=>{if(e.target.id!=='tol')return;E.tol=+e.target.value;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{cut();paint()})});
+
+(async()=>{
+ step(make());show();
+ try{db=await open();items=await all('items');looks=await all('looks');if(items.length)refresh();else show()}catch{toast('הדפדפן הזה לא שומר נתונים, אולי גלישה פרטית. הבגדים לא יישמרו.')}
+ if('serviceWorker'in navigator&&self===top&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+}
+</script>
+</body></html>
